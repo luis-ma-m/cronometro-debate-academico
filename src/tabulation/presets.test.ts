@@ -36,7 +36,7 @@ describe('ADUMA preset (Reglamento V Torneo Nacional ADUMA)', () => {
 
   it('keeps the previous behaviour for LEDU and UC3M', () => {
     for (const id of ['ledu-groups', 'uc3m-swiss'] as const) {
-      expect(presetSettings(id)).toMatchObject({ ballotMode: 'judges', minorEscalation: 'blocks', oddPanels: true, conflictPolicy: 'hard', blindQualifying: false, bracketSeedOrder: [] });
+      expect(presetSettings(id)).toMatchObject({ bracketMode: 'fixed', ballotMode: 'judges', minorEscalation: 'blocks', oddPanels: true, conflictPolicy: 'hard', blindQualifying: false, bracketSeedOrder: [] });
     }
   });
 
