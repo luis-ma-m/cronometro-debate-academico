@@ -9,7 +9,7 @@ import { isFallenAt, SPEAKER_ROLES, type SpeakerRole, type TabDebate, type TabDe
 import { Empty, formatNumber, IssueList, lookups, markUnsaved, Notice, parseDecimal, STATUS_LABELS, type ViewProps } from '../ui';
 
 interface PenaltyDraft { warnings: string; minors: string; majors: string; disqualified: boolean }
-interface SpeakerDraft { scores: Partial<Record<SpeakerRole, string>>; roles: SpeakerRole[] }
+interface SpeakerDraft { score?: string; scores?: Partial<Record<SpeakerRole, string>>; roles: SpeakerRole[] }
 export interface JointDraft {
   favorTeamId: string;
   winnerTeamId: string;
@@ -82,7 +82,7 @@ export function applyJoint(debate: TabDebate, draft: JointDraft, elimination: bo
     ...(!elimination && Object.keys(writtenTotals).length ? { writtenTotals } : {}),
     speakers: elimination ? {} : Object.fromEntries(debate.teamIds.map((teamId) => [teamId, Object.entries(draft.speakers[teamId] ?? {}).flatMap(([speakerId, entry]) => {
       const roles = SPEAKER_ROLES.filter((role) => entry.roles.includes(role));
-      const scores = Object.fromEntries(roles.map((role) => [role, parseDecimal(entry.scores[role] ?? '')]).filter((item): item is [SpeakerRole, number] => item[1] !== null));
+      const scores = Object.fromEntries(roles.map((role) => [role, parseDecimal(entry.scores?.[role] ?? entry.score ?? '')]).filter((item): item is [SpeakerRole, number] => item[1] !== null));
       // Keep the participant and their interventions even when some scores are still blank.
       return !roles.length && !Object.keys(scores).length ? [] : [{ speakerId, ...(Object.keys(scores).length ? { scores } : {}), roles }];
     })])),
@@ -346,7 +346,7 @@ export function JointBallotsView({ tournament, outcomes, update, notify }: ViewP
                       <td>{speaker.name}</td>
                       {SPEAKER_ROLES.map((role) => <td key={role}>
                         <label className="check-item"><input type="checkbox" aria-label={ROLE_LABELS[role] + ': ' + speaker.name} checked={entry.roles.includes(role)} onChange={(event) => setRole(role, event.target.checked)} /></label>
-                        {entry.roles.includes(role) && <input className="tab-score-input small" inputMode="decimal" aria-label={'Nota de ' + speaker.name + ' · ' + ROLE_LABELS[role]} value={entry.scores[role] ?? ''} onChange={(event) => setEntry({ scores: { ...entry.scores, [role]: event.target.value } })} />}
+                        {entry.roles.includes(role) && <input className="tab-score-input small" inputMode="decimal" aria-label={'Nota de ' + speaker.name + ' · ' + ROLE_LABELS[role]} value={entry.scores?.[role] ?? entry.score ?? ''} onChange={(event) => setEntry({ scores: { ...entry.scores, [role]: event.target.value } })} />}
                       </td>)}
                     </tr>;
                   })}</tbody>
