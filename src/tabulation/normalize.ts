@@ -75,7 +75,7 @@ function normalizeSettings(raw: unknown): TabSettings {
     swissRounds: int(value.swissRounds, base.swissRounds, 1),
     avoidSameInstitution: flag(value.avoidSameInstitution, base.avoidSameInstitution),
     breakSize: int(value.breakSize, base.breakSize, 2),
-    bracketMode: oneOf(value.bracketMode, ['fixed', 'reseed'], base.bracketMode),
+    bracketMode: 'fixed',
     qualifyingPanelSize: int(value.qualifyingPanelSize, base.qualifyingPanelSize, 1),
     eliminationPanelSize: int(value.eliminationPanelSize, base.eliminationPanelSize, 1),
     qualifyingSideMode: oneOf(value.qualifyingSideMode, ['draw', 'balanced'], base.qualifyingSideMode),
