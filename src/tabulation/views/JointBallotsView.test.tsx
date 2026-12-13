@@ -45,7 +45,7 @@ describe('joint acta speaker assignments', () => {
     expect(updated.id).toBe(original.id);
     expect(updated.result?.joint?.speakers.a).toEqual([
       { speakerId: 'a-s1', roles: ['concluder'] },
-      { speakerId: 'a-s2', score: 8.5, roles: ['first_rebuttal'] },
+      { speakerId: 'a-s2', scores: { first_rebuttal: 8.5 }, roles: ['first_rebuttal'] },
     ]);
   });
 });
