@@ -388,7 +388,8 @@ function normalizeActaCode(raw: unknown): ActaCode | null {
       const roles = SPEAKER_ROLES.filter((role) => Array.isArray(row.roles) && row.roles.includes(role))
         .sort((x, y) => (row.roles as unknown[]).indexOf(x) - (row.roles as unknown[]).indexOf(y));
       const score = isNumber(row.score) ? { score: row.score } : {};
-      const scores = isRecord(row.scores) ? Object.fromEntries(SPEAKER_ROLES.filter((role) => isNumber(row.scores[role])).map((role) => [role, row.scores[role] as number])) : {};
+      const rawScores = isRecord(row.scores) ? row.scores : {};
+      const scores = Object.fromEntries(SPEAKER_ROLES.filter((role) => isNumber(rawScores[role])).map((role) => [role, rawScores[role] as number]));
       return isNumber(row.score) || Object.keys(scores).length || roles.length ? [{ speakerId: row.speakerId, ...score, ...(Object.keys(scores).length ? { scores } : {}), roles }] : [];
     });
   }
@@ -441,7 +442,7 @@ function actaFromCompact(raw: unknown[], round: TabRound, debate: TabDebate, tou
       const speaker = members[index][row[0] as number];
       const mask = Number.isInteger(row[2]) ? row[2] as number : 0;
       const roles = SPEAKER_ROLES.filter((_, bit) => mask & (1 << bit));
-      const scores = Array.isArray(row[1]) ? Object.fromEntries(SPEAKER_ROLES.filter((role, bit) => isNumber(row[1][bit])).map((role) => [role, row[1][SPEAKER_ROLES.indexOf(role)] as number])) : {};
+      const scores = Array.isArray(row[1]) ? Object.fromEntries(SPEAKER_ROLES.filter((_, bit) => isNumber(row[1][bit])).map((role) => [role, row[1][SPEAKER_ROLES.indexOf(role)] as number])) : {};
       const score = isNumber(row[1]) ? { score: row[1] } : {};
       return speaker && (isNumber(row[1]) || Object.keys(scores).length || roles.length) ? [{ speakerId: speaker.id, ...score, ...(Object.keys(scores).length ? { scores } : {}), roles }] : [];
     })),
