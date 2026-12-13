@@ -18,6 +18,11 @@ export const PRESET_OPTIONS: Array<{ id: Exclude<PresetId, 'custom'>; label: str
     label: 'V Torneo Nacional ADUMA',
     description: 'Cuatro rondas suizas a ciegas, acta conjunta con 11 ítems (0–5), cuartos 1.º–8.º… y semifinales según el art. 31.',
   },
+  {
+    id: 'aduma-interno',
+    label: 'Torneo ADUMA Interno',
+    description: 'Tres rondas suizas a ciegas y corte directo a cuartos de final, semifinales y final; mantiene las reglas de acta y puntuación ADUMA.',
+  },
 ];
 
 export const ADUMA_DEFAULT_NAME = 'V Torneo Nacional ADUMA · 10.º aniversario';
@@ -164,8 +169,10 @@ const ADUMA_SETTINGS: TabSettings = {
   timerPhases: LEDU_PHASES.map((phase) => ({ ...phase, warningThresholdsSeconds: [...(phase.warningThresholdsSeconds ?? [])] })),
 };
 
+const ADUMA_INTERNO_SETTINGS: TabSettings = { ...ADUMA_SETTINGS, presetId: 'aduma-interno', swissRounds: 3 };
+
 export function presetSettings(presetId: PresetId): TabSettings {
-  const source = presetId === 'uc3m-swiss' ? UC3M_SETTINGS : presetId === 'aduma' ? ADUMA_SETTINGS : LEDU_SETTINGS;
+  const source = presetId === 'uc3m-swiss' ? UC3M_SETTINGS : presetId === 'aduma' ? ADUMA_SETTINGS : presetId === 'aduma-interno' ? ADUMA_INTERNO_SETTINGS : LEDU_SETTINGS;
   return {
     ...source,
     tiebreaks: [...source.tiebreaks],
@@ -179,7 +186,7 @@ export function createTabTournament(name: string, presetId: PresetId, now = Date
   return {
     schemaVersion: TAB_SCHEMA_VERSION,
     id: makeTabId('torneo'),
-    name: name.trim() || (presetId === 'aduma' ? ADUMA_DEFAULT_NAME : 'Torneo sin nombre'),
+    name: name.trim() || (presetId === 'aduma' ? ADUMA_DEFAULT_NAME : presetId === 'aduma-interno' ? 'Torneo ADUMA Interno' : 'Torneo sin nombre'),
     createdAt: now,
     updatedAt: now,
     revision: 0,
