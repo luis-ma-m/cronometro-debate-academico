@@ -1209,3 +1209,14 @@ html:has(.acta-shell){scroll-padding-top:76px;background:#f4f6fa}
 .tab-bracket-horizontal.compact{justify-content:flex-start;gap:18px}
 .tab-bracket-horizontal.compact .tab-bracket-column{flex:0 0 180px}
 @media(max-width:760px){.tab-bracket-horizontal{justify-content:flex-start;min-width:720px}.tab-bracket-column{min-width:135px}.tab-bracket-column.center{flex-basis:150px}}
+
+/* Continuous bracket connectors: quarterfinal branches converge into their semifinal, then the final. */
+.tab-bracket-wing.left .tab-bracket-column.outer:after,.tab-bracket-wing.right .tab-bracket-column.outer:after{content:"";position:absolute;top:32%;bottom:18%;border-right:1px solid #aeb9c8;pointer-events:none}
+.tab-bracket-wing.left .tab-bracket-column.outer:after{right:9px}
+.tab-bracket-wing.right .tab-bracket-column.outer:after{left:9px}
+.tab-bracket-wing.left .tab-bracket-column.inner .tab-bracket-match:after,.tab-bracket-wing.right .tab-bracket-column.inner .tab-bracket-match:after{content:"";position:absolute;top:50%;width:18px;border-top:1px solid #aeb9c8}
+.tab-bracket-wing.left .tab-bracket-column.inner .tab-bracket-match:after{right:-19px}
+.tab-bracket-wing.right .tab-bracket-column.inner .tab-bracket-match:after{left:-19px}
+.tab-bracket-column.center .tab-bracket-match:before,.tab-bracket-column.center .tab-bracket-match:after{content:"";position:absolute;top:50%;width:18px;border-top:1px solid #aeb9c8}
+.tab-bracket-column.center .tab-bracket-match:before{left:-19px}
+.tab-bracket-column.center .tab-bracket-match:after{right:-19px}
