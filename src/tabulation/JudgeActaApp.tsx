@@ -318,9 +318,9 @@ function JudgeActa({ link }: { link: ActaLink }) {
             const selected = teamRows[member.id] ?? row;
             return { ...current, speakers: { ...current.speakers, [team.id]: {
               ...Object.fromEntries(Object.entries(teamRows).map(([id, speaker]) => [id, id === member.id
-                ? { ...speaker, roles: checked ? [...speaker.roles.filter((item) => item !== role), role] : speaker.roles.filter((item) => item !== role) }
+                ? { ...speaker, roles: checked ? [...speaker.roles.filter((item) => item !== role), role] : speaker.roles.filter((item) => item !== role), scores: checked ? speaker.scores : Object.fromEntries(Object.entries(speaker.scores ?? {}).filter(([key]) => key !== role)) }
                 : checked ? { ...speaker, roles: speaker.roles.filter((item) => item !== role) } : speaker])),
-              ...(!teamRows[member.id] ? { [member.id]: { ...selected, roles: checked ? [...selected.roles.filter((item) => item !== role), role] : selected.roles.filter((item) => item !== role) } } : {}),
+              ...(!teamRows[member.id] ? { [member.id]: { ...selected, roles: checked ? [...selected.roles.filter((item) => item !== role), role] : selected.roles.filter((item) => item !== role), scores: checked ? selected.scores : Object.fromEntries(Object.entries(selected.scores ?? {}).filter(([key]) => key !== role)) } } : {}),
             } } };
           });
           return <div key={member.id} className="acta-speaker">
