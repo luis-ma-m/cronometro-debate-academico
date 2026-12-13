@@ -141,7 +141,8 @@ function normalizeJoint(raw: unknown, teamIds: [string, string]): TabJointActa |
       if (!isText(row.speakerId)) return [];
       const roles = Array.isArray(row.roles) ? [...new Set(row.roles.filter(isRole))] : [];
       const score = isFiniteNumber(row.score) ? { score: row.score } : {};
-      const scores = isObject(row.scores) ? Object.fromEntries(roles.filter((role) => isFiniteNumber(row.scores[role])).map((role) => [role, row.scores[role] as number])) : {};
+      const rawScores = isObject(row.scores) ? row.scores : {};
+      const scores = Object.fromEntries(roles.filter((role) => isFiniteNumber(rawScores[role])).map((role) => [role, rawScores[role] as number]));
       return isFiniteNumber(row.score) || Object.keys(scores).length || roles.length ? [{ speakerId: row.speakerId, ...score, ...(Object.keys(scores).length ? { scores } : {}), roles }] : [];
     })),
   };
