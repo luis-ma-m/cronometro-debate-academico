@@ -244,7 +244,7 @@ function evaluateJointActa(round: RoundInfo, debate: TabDebate, context: Outcome
         if (individualScores.length) {
           const average = individualScores.reduce((sum, value) => sum + value, 0) / individualScores.length;
           speakerTotals.push({ speakerId: row.speakerId, teamId, score: average });
-          speakerPoints[teamId] += individualScores.reduce((sum, value) => sum + value, 0);
+          speakerPoints[teamId] += average;
         }
       }
     }
