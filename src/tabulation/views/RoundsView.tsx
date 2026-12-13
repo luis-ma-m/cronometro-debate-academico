@@ -311,7 +311,7 @@ export function RoundsView({ tournament, outcomes, update, notify, store, projec
       </section>
 
       {(qualifyingDone || elimination.length > 0) && <section className="panel tab-no-project">
-        <div className="panel-title"><div><h3>Eliminatorias</h3><p>{settings.stage === 'groups' ? 'Pasan ' + settings.groupAdvance + ' por grupo' : 'Corte a ' + settings.breakSize + ' equipos'} · {settings.bracketMode === 'fixed' ? 'cuadro fijo' : 're-siembra en cada ronda'}{settings.bracketSeedOrder.length ? ' · orden ' + settings.bracketSeedOrder.join('-') : ''}</p></div></div>
+        <div className="panel-title"><div><h3>Eliminatorias</h3><p>{settings.stage === 'groups' ? 'Pasan ' + settings.groupAdvance + ' por grupo' : 'Corte a ' + settings.breakSize + ' equipos'} · cuadro fijo{settings.bracketSeedOrder.length ? ' · orden ' + settings.bracketSeedOrder.join('-') : ''}</p></div></div>
         {breakPreview && <>
           <IssueList items={breakPreview.issues} kind="error" />
           {breakPreview.qualifiers.length > 0 && <ol className="tab-seeds">{breakPreview.qualifiers.map((item) => <li key={item.teamId}>
