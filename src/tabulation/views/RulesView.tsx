@@ -243,10 +243,8 @@ export function RulesView({ tournament, update, notify, store }: ViewProps) {
           <NumberField label="Rondas suizas" value={settings.swissRounds} min={1} max={12} onChange={(value) => set('swissRounds', Math.max(1, Math.round(value)))} />
           <NumberField label="Equipos que pasan a eliminatorias" value={settings.breakSize} min={2} max={32} onChange={(value) => set('breakSize', Math.max(2, Math.round(value)))} hint="2, 4, 8, 16 o 32." />
         </>}
-        <Field label="Cuadro eliminatorio" hint="Re-sembrar: en cada ronda el mejor clasificado restante se enfrenta al peor (UC3M).">
-          <select value={settings.bracketMode} onChange={(event) => set('bracketMode', event.target.value as TabSettings['bracketMode'])}>
-            <option value="fixed">Cuadro fijo: cada ganador sigue su camino</option><option value="reseed">Re-sembrar en cada ronda</option>
-          </select>
+        <Field label="Cuadro eliminatorio" hint="Cuadro fijo: los ganadores de debates contiguos se enfrentan en la siguiente ronda. Las ramas no se re-semillan.">
+          <p className="muted">Cuadro fijo · cada equipo mantiene su rama hasta la final.</p>
         </Field>
         <SeedOrderField key={settings.breakSize} value={settings.bracketSeedOrder} breakSize={settings.breakSize} onChange={(value) => set('bracketSeedOrder', value)} />
         <NumberField label="Equipos previstos" value={settings.expectedTeams} min={0} max={200} onChange={(value) => set('expectedTeams', Math.max(0, Math.round(value)))} hint="Solo para el contador y el diagnóstico; 0 = sin previsión." />
