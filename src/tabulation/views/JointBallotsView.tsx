@@ -36,7 +36,7 @@ function previousRoles(tournament: TabTournament, round: TabRound, teamId: strin
   const earlier = tournament.rounds.filter((item) => item.number < round.number).sort((x, y) => y.number - x.number);
   for (const item of earlier) {
     const rows = item.debates.find((debate) => debate.teamIds.includes(teamId))?.result?.joint?.speakers[teamId];
-    if (rows?.length) return Object.fromEntries(rows.map((row) => [row.speakerId, { score: '', roles: [...row.roles] }]));
+    if (rows?.length) return Object.fromEntries(rows.map((row) => [row.speakerId, { scores: {}, roles: [...row.roles] }]));
   }
   return {};
 }
