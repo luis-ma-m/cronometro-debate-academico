@@ -350,7 +350,7 @@ function compactActa(link: ActaLink, entry: ActaEntry): unknown[] {
       return [penalty?.warnings ?? 0, penalty?.minors ?? 0, penalty?.majors ?? 0];
     }) : 0,
     sheet ? link.teams.map((team) => (entry.speakers[team.id] ?? [])
-      .map((row) => [team.members.findIndex((member) => member.id === row.speakerId), SPEAKER_ROLES.map((role) => row.scores?.[role] ?? row.score ?? null), SPEAKER_ROLES.reduce((mask, role, index) => (row.roles.includes(role) ? mask | (1 << index) : mask), 0)])
+      .map((row) => [team.members.findIndex((member) => member.id === row.speakerId), row.scores ? SPEAKER_ROLES.map((role) => row.scores?.[role] ?? null) : row.score ?? null, SPEAKER_ROLES.reduce((mask, role, index) => (row.roles.includes(role) ? mask | (1 << index) : mask), 0)])
       .filter(([position]) => typeof position === 'number' && position >= 0)) : 0,
     entry.notes,
     entry.signedBy,
