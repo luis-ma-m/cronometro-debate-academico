@@ -53,7 +53,7 @@ describe('schema v2 normalization', () => {
 
   it('keeps every value of every new setting', () => {
     const variants: Array<Partial<TabSettings>> = [
-      ...(['ledu-groups', 'uc3m-swiss', 'aduma', 'custom'] as const).map((presetId) => ({ presetId })),
+      ...(['ledu-groups', 'uc3m-swiss', 'aduma', 'aduma-interno', 'custom'] as const).map((presetId) => ({ presetId })),
       ...(['ledu', 'pairs', 'aduma', 'none'] as const).map((warningConversion) => ({ warningConversion })),
       ...(['blocks', 'aduma'] as const).map((minorEscalation) => ({ minorEscalation })),
       ...(['judges', 'joint'] as const).map((ballotMode) => ({ ballotMode })),
