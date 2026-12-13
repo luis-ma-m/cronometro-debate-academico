@@ -338,7 +338,7 @@ export function JointBallotsView({ tournament, outcomes, update, notify }: ViewP
                       const teamRows = current.speakers[teamId] ?? {};
                       return { ...current, speakers: { ...current.speakers, [teamId]: Object.fromEntries(
                         Object.entries({ ...teamRows, [speaker.id]: teamRows[speaker.id] ?? entry }).map(([id, currentEntry]) => [id, id === speaker.id
-                          ? { ...currentEntry, roles: checked ? [...currentEntry.roles.filter((item) => item !== role), role] : currentEntry.roles.filter((item) => item !== role), scores: checked ? currentEntry.scores : Object.fromEntries(Object.entries(currentEntry.scores).filter(([key]) => key !== role)) }
+                          ? { ...currentEntry, roles: checked ? [...currentEntry.roles.filter((item) => item !== role), role] : currentEntry.roles.filter((item) => item !== role), scores: checked ? currentEntry.scores : Object.fromEntries(Object.entries(currentEntry.scores ?? {}).filter(([key]) => key !== role)) }
                           : checked ? { ...currentEntry, roles: currentEntry.roles.filter((item) => item !== role) } : currentEntry])
                       ) } };
                     });
