@@ -9,7 +9,7 @@ import { isFallenAt, SPEAKER_ROLES, type SpeakerRole, type TabDebate, type TabDe
 import { Empty, formatNumber, IssueList, lookups, markUnsaved, Notice, parseDecimal, STATUS_LABELS, type ViewProps } from '../ui';
 
 interface PenaltyDraft { warnings: string; minors: string; majors: string; disqualified: boolean }
-interface SpeakerDraft { score: string; roles: SpeakerRole[] }
+interface SpeakerDraft { scores: Partial<Record<SpeakerRole, string>>; roles: SpeakerRole[] }
 export interface JointDraft {
   favorTeamId: string;
   winnerTeamId: string;
@@ -59,7 +59,7 @@ export function draftFor(tournament: TabTournament, round: TabRound, debate: Tab
       return [teamId, { warnings: String(penalty?.warnings ?? 0), minors: String(penalty?.minors ?? 0), majors: String(penalty?.majors ?? 0), disqualified: Boolean(penalty?.disqualified) }];
     })),
     speakers: Object.fromEntries(debate.teamIds.map((teamId) => [teamId, joint
-      ? Object.fromEntries((joint.speakers[teamId] ?? []).map((row) => [row.speakerId, { score: asText(row.score), roles: [...row.roles] }]))
+      ? Object.fromEntries((joint.speakers[teamId] ?? []).map((row) => [row.speakerId, { scores: Object.fromEntries(row.roles.map((role) => [role, asText(row.scores?.[role] ?? row.score)])), roles: [...row.roles] }]))
       : previousRoles(tournament, round, teamId)])),
     overrideOn: Boolean(result?.override),
     overrideWinner: result?.override?.winnerTeamId ?? '',
@@ -81,10 +81,10 @@ export function applyJoint(debate: TabDebate, draft: JointDraft, elimination: bo
     ...(!elimination && draft.quick && Object.keys(quickTotals).length ? { quickTotals } : {}),
     ...(!elimination && Object.keys(writtenTotals).length ? { writtenTotals } : {}),
     speakers: elimination ? {} : Object.fromEntries(debate.teamIds.map((teamId) => [teamId, Object.entries(draft.speakers[teamId] ?? {}).flatMap(([speakerId, entry]) => {
-      const score = parseDecimal(entry.score);
       const roles = SPEAKER_ROLES.filter((role) => entry.roles.includes(role));
-      // Keep the participant and their interventions even when the score is still blank.
-      return score === null && !roles.length ? [] : [{ speakerId, ...(score === null ? {} : { score }), roles }];
+      const scores = Object.fromEntries(roles.map((role) => [role, parseDecimal(entry.scores[role] ?? '')]).filter((item): item is [SpeakerRole, number] => item[1] !== null));
+      // Keep the participant and their interventions even when some scores are still blank.
+      return !roles.length && !Object.keys(scores).length ? [] : [{ speakerId, ...(Object.keys(scores).length ? { scores } : {}), roles }];
     })])),
   };
   const judgeIds = [...new Set(draft.judgeIds.filter(Boolean))];
@@ -330,7 +330,7 @@ export function JointBallotsView({ tournament, outcomes, update, notify }: ViewP
               <div className="tab-speaker-blocks">{ordered.map((teamId) => <div key={teamId}>
                 <b>{look.teamName(teamId)}</b>
                 {!roster(teamId).length ? <p className="muted">Este equipo no tiene integrantes: añádelos en Participantes.</p> : <table className="tab-ballot-table">
-                  <thead><tr><th>Integrante</th><th>Nota</th>{SPEAKER_ROLES.map((role) => <th key={role}>{ROLE_LABELS[role]}</th>)}</tr></thead>
+                  <thead><tr><th>Integrante</th>{SPEAKER_ROLES.map((role) => <th key={role}>{ROLE_LABELS[role]} · nota</th>)}</tr></thead>
                   <tbody>{roster(teamId).map((speaker) => {
                     const entry = draft.speakers[teamId]?.[speaker.id] ?? { score: '', roles: [] };
                     const setEntry = (patch: Partial<SpeakerDraft>) => edit((current) => ({ ...current, speakers: { ...current.speakers, [teamId]: { ...current.speakers[teamId], [speaker.id]: { ...entry, ...patch } } } }));
@@ -344,9 +344,10 @@ export function JointBallotsView({ tournament, outcomes, update, notify }: ViewP
                     });
                     return <tr key={speaker.id}>
                       <td>{speaker.name}</td>
-                      <td><input className="tab-score-input small" inputMode="decimal" aria-label={'Nota de ' + speaker.name} value={entry.score} onChange={(event) => setEntry({ score: event.target.value })} /></td>
-                      {SPEAKER_ROLES.map((role) => <td key={role}><input type="checkbox" aria-label={ROLE_LABELS[role] + ': ' + speaker.name} checked={entry.roles.includes(role)}
-                        onChange={(event) => setRole(role, event.target.checked)} /></td>)}
+                      {SPEAKER_ROLES.map((role) => <td key={role}>
+                        <label className="check-item"><input type="checkbox" aria-label={ROLE_LABELS[role] + ': ' + speaker.name} checked={entry.roles.includes(role)} onChange={(event) => setRole(role, event.target.checked)} /></label>
+                        {entry.roles.includes(role) && <input className="tab-score-input small" inputMode="decimal" aria-label={'Nota de ' + speaker.name + ' · ' + ROLE_LABELS[role]} value={entry.scores[role] ?? ''} onChange={(event) => setEntry({ scores: { ...entry.scores, [role]: event.target.value } })} />}
+                      </td>)}
                     </tr>;
                   })}</tbody>
                 </table>}
