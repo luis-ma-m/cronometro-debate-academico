@@ -18,7 +18,7 @@ interface PhoneDraft {
   quickTotals: Record<string, string>;
   writtenTotals: Record<string, string>;
   penalties: Record<string, { warnings: string; minors: string; majors: string }>;
-  speakers: Record<string, Record<string, { score: string; roles: SpeakerRole[] }>>;
+  speakers: Record<string, Record<string, { score?: string; scores?: Partial<Record<SpeakerRole, string>>; roles: SpeakerRole[] }>>;
   notes: string;
   signedBy: string;
   sentAt: number | null;
@@ -62,8 +62,9 @@ function toEntry(link: ActaLink, draft: PhoneDraft, sentAt: number): ActaEntry {
       return [teamId, { warnings: count(penalty?.warnings ?? ''), minors: count(penalty?.minors ?? ''), majors: count(penalty?.majors ?? ''), disqualified: false }];
     })),
     speakers: elimination || !link.rules.speakerScores ? {} : Object.fromEntries(teamIds.map((teamId) => [teamId, Object.entries(draft.speakers[teamId] ?? {}).flatMap(([speakerId, row]) => {
-      const score = parseDecimal(row.score);
-      return score === null ? [] : [{ speakerId, score, roles: SPEAKER_ROLES.filter((role) => row.roles.includes(role)) }];
+      const roles = SPEAKER_ROLES.filter((role) => row.roles.includes(role));
+      const scores = Object.fromEntries(roles.map((role) => [role, parseDecimal(row.scores?.[role] ?? row.score ?? '')]).filter((item): item is [SpeakerRole, number] => item[1] !== null));
+      return !roles.length && !Object.keys(scores).length ? [] : [{ speakerId, ...(Object.keys(scores).length ? { scores } : {}), roles }];
     })])),
     notes: draft.notes.trim(),
     signedBy: draft.signedBy.trim(),
@@ -210,7 +211,10 @@ function JudgeActa({ link }: { link: ActaLink }) {
   const itemsDone = draft.quick
     ? link.teams.every((team) => filled(draft.quickTotals[team.id]))
     : link.teams.every((team) => link.rules.rubric.every((item) => filled(draft.items[team.id]?.[item.id]) && !itemClass(draft.items[team.id]?.[item.id] ?? '')));
-  const scores = link.teams.flatMap((team) => team.members.map((member) => draft.speakers[team.id]?.[member.id]?.score));
+  const scores = link.teams.flatMap((team) => team.members.flatMap((member) => {
+    const row = draft.speakers[team.id]?.[member.id];
+    return SPEAKER_ROLES.filter((role) => row?.roles.includes(role)).map((role) => row?.scores?.[role] ?? row?.score);
+  }));
   const scored = scores.filter(filled).length;
   const steps = [
     Boolean(draft.favor),
@@ -307,22 +311,25 @@ function JudgeActa({ link }: { link: ActaLink }) {
       {ordered.map((team) => <div key={team.id} className="acta-speakers">
         <b>{team.name}</b>
         {team.members.map((member) => {
-          const row = draft.speakers[team.id]?.[member.id] ?? { score: '', roles: [] };
+          const row = draft.speakers[team.id]?.[member.id] ?? { scores: {}, roles: [] };
           const set = (patch: Partial<typeof row>) => edit((current) => ({ ...current, speakers: { ...current.speakers, [team.id]: { ...current.speakers[team.id], [member.id]: { ...row, ...patch } } } }));
           const setRole = (role: SpeakerRole, checked: boolean) => edit((current) => {
             const teamRows = current.speakers[team.id] ?? {};
             const selected = teamRows[member.id] ?? row;
             return { ...current, speakers: { ...current.speakers, [team.id]: {
               ...Object.fromEntries(Object.entries(teamRows).map(([id, speaker]) => [id, id === member.id
-                ? { ...speaker, roles: checked ? [...speaker.roles.filter((item) => item !== role), role] : speaker.roles.filter((item) => item !== role) }
+                ? { ...speaker, roles: checked ? [...speaker.roles.filter((item) => item !== role), role] : speaker.roles.filter((item) => item !== role), scores: checked ? speaker.scores : Object.fromEntries(Object.entries(speaker.scores ?? {}).filter(([key]) => key !== role)) }
                 : checked ? { ...speaker, roles: speaker.roles.filter((item) => item !== role) } : speaker])),
-              ...(!teamRows[member.id] ? { [member.id]: { ...selected, roles: checked ? [...selected.roles.filter((item) => item !== role), role] : selected.roles.filter((item) => item !== role) } } : {}),
+              ...(!teamRows[member.id] ? { [member.id]: { ...selected, roles: checked ? [...selected.roles.filter((item) => item !== role), role] : selected.roles.filter((item) => item !== role), scores: checked ? selected.scores : Object.fromEntries(Object.entries(selected.scores ?? {}).filter(([key]) => key !== role)) } } : {}),
             } } };
           });
           return <div key={member.id} className="acta-speaker">
-            <label className="acta-inline"><span>{member.name}</span><input inputMode="decimal" aria-label={'Nota de ' + member.name} value={row.score} onChange={(event) => set({ score: event.target.value })} /></label>
-            <div className="acta-roles">{SPEAKER_ROLES.map((role) => <label key={role}><input type="checkbox" checked={row.roles.includes(role)} aria-label={ROLE_LABELS[role] + ': ' + member.name}
-              onChange={(event) => setRole(role, event.target.checked)} />{ROLE_LABELS[role]}</label>)}</div>
+            <b>{member.name}</b>
+            <div className="acta-roles">{SPEAKER_ROLES.map((role) => <div className="acta-role-score" key={role}>
+              <label><input type="checkbox" checked={row.roles.includes(role)} aria-label={ROLE_LABELS[role] + ': ' + member.name}
+                onChange={(event) => setRole(role, event.target.checked)} />{ROLE_LABELS[role]}</label>
+              {row.roles.includes(role) && <input className="acta-score-input" inputMode="decimal" placeholder="0–10" aria-label={'Nota de ' + member.name + ' · ' + ROLE_LABELS[role]} value={row.scores?.[role] ?? row.score ?? ''} onChange={(event) => set({ scores: { ...row.scores, [role]: event.target.value } })} />}
+            </div>)}</div>
           </div>;
         })}
       </div>)}

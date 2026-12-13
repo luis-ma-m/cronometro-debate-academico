@@ -56,7 +56,7 @@ describe('Swiss break', () => {
     expect(computeBreak(tournament).issues.join(' ').toLowerCase()).toContain('empate sin resolver');
   });
 
-  it('re-seeds the semifinals best remaining against worst remaining', () => {
+  it('keeps semifinal pairings inside the original quarterfinal bracket halves', () => {
     let tournament = rankedSwiss(16);
     const first = generateFirstElimination(tournament, 1, 1);
     tournament = { ...tournament, breakSeeds: first.breakSeeds };
@@ -68,7 +68,8 @@ describe('Swiss break', () => {
     tournament = { ...tournament, rounds: [...tournament.rounds, quarter] };
     const semis = generateNextElimination(tournament, 2, 1).round!;
     expect(semis.name).toBe('Semifinales');
-    expect(semis.debates.map((item) => item.teamIds)).toEqual([['t05', 't08'], ['t06', 't07']]);
+    const bracketWinners = [...quarter.debates].sort((a, b) => (a.bracketSlot ?? 0) - (b.bracketSlot ?? 0)).map((item) => item.teamIds[1]);
+    expect(semis.debates.map((item) => item.teamIds)).toEqual([[bracketWinners[0], bracketWinners[1]], [bracketWinners[2], bracketWinners[3]]]);
   });
 });
 

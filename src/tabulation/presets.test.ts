@@ -27,9 +27,16 @@ describe('ADUMA preset (Reglamento V Torneo Nacional ADUMA)', () => {
     expect(TAB_SCHEMA_VERSION).toBe(2);
   });
 
+  it('creates ADUMA Interno with three qualifying rounds and the ADUMA scoring rules', () => {
+    const settings = presetSettings('aduma-interno');
+    expect(settings).toMatchObject({ presetId: 'aduma-interno', stage: 'swiss', swissRounds: 3, breakSize: 8, ballotMode: 'joint', rubric: ADUMA_RUBRIC, blindQualifying: true });
+    expect(PRESET_OPTIONS.map((option) => option.id)).toContain('aduma-interno');
+    expect(createTabTournament('', 'aduma-interno', 1, 2).name).toBe('Torneo ADUMA Interno');
+  });
+
   it('keeps the previous behaviour for LEDU and UC3M', () => {
     for (const id of ['ledu-groups', 'uc3m-swiss'] as const) {
-      expect(presetSettings(id)).toMatchObject({ ballotMode: 'judges', minorEscalation: 'blocks', oddPanels: true, conflictPolicy: 'hard', blindQualifying: false, bracketSeedOrder: [] });
+      expect(presetSettings(id)).toMatchObject({ bracketMode: 'fixed', ballotMode: 'judges', minorEscalation: 'blocks', oddPanels: true, conflictPolicy: 'hard', blindQualifying: false, bracketSeedOrder: [] });
     }
   });
 

@@ -61,7 +61,7 @@ function normalizeRubric(value: unknown, fallback: TabRubricItem[]): TabRubricIt
 
 function normalizeSettings(raw: unknown): TabSettings {
   const value = isObject(raw) ? raw : {};
-  const presetId = oneOf<PresetId>(value.presetId, ['ledu-groups', 'uc3m-swiss', 'aduma', 'custom'], 'ledu-groups');
+  const presetId = oneOf<PresetId>(value.presetId, ['ledu-groups', 'uc3m-swiss', 'aduma', 'aduma-interno', 'custom'], 'ledu-groups');
   const base = presetSettings(presetId === 'custom' ? 'ledu-groups' : presetId);
   const tiebreaks = Array.isArray(value.tiebreaks)
     ? [...new Set(value.tiebreaks.filter((key): key is TiebreakKey => typeof key === 'string' && key in TIEBREAK_LABELS))]
@@ -75,7 +75,7 @@ function normalizeSettings(raw: unknown): TabSettings {
     swissRounds: int(value.swissRounds, base.swissRounds, 1),
     avoidSameInstitution: flag(value.avoidSameInstitution, base.avoidSameInstitution),
     breakSize: int(value.breakSize, base.breakSize, 2),
-    bracketMode: oneOf(value.bracketMode, ['fixed', 'reseed'], base.bracketMode),
+    bracketMode: 'fixed',
     qualifyingPanelSize: int(value.qualifyingPanelSize, base.qualifyingPanelSize, 1),
     eliminationPanelSize: int(value.eliminationPanelSize, base.eliminationPanelSize, 1),
     qualifyingSideMode: oneOf(value.qualifyingSideMode, ['draw', 'balanced'], base.qualifyingSideMode),
@@ -141,7 +141,9 @@ function normalizeJoint(raw: unknown, teamIds: [string, string]): TabJointActa |
       if (!isText(row.speakerId)) return [];
       const roles = Array.isArray(row.roles) ? [...new Set(row.roles.filter(isRole))] : [];
       const score = isFiniteNumber(row.score) ? { score: row.score } : {};
-      return isFiniteNumber(row.score) || roles.length ? [{ speakerId: row.speakerId, ...score, roles }] : [];
+      const rawScores = isObject(row.scores) ? row.scores : {};
+      const scores = Object.fromEntries(roles.filter((role) => isFiniteNumber(rawScores[role])).map((role) => [role, rawScores[role] as number]));
+      return isFiniteNumber(row.score) || Object.keys(scores).length || roles.length ? [{ speakerId: row.speakerId, ...score, ...(Object.keys(scores).length ? { scores } : {}), roles }] : [];
     })),
   };
 }

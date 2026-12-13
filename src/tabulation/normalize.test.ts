@@ -53,13 +53,13 @@ describe('schema v2 normalization', () => {
 
   it('keeps every value of every new setting', () => {
     const variants: Array<Partial<TabSettings>> = [
-      ...(['ledu-groups', 'uc3m-swiss', 'aduma', 'custom'] as const).map((presetId) => ({ presetId })),
+      ...(['ledu-groups', 'uc3m-swiss', 'aduma', 'aduma-interno', 'custom'] as const).map((presetId) => ({ presetId })),
       ...(['ledu', 'pairs', 'aduma', 'none'] as const).map((warningConversion) => ({ warningConversion })),
       ...(['blocks', 'aduma'] as const).map((minorEscalation) => ({ minorEscalation })),
       ...(['judges', 'joint'] as const).map((ballotMode) => ({ ballotMode })),
       ...(['hard', 'lastResort'] as const).map((conflictPolicy) => ({ conflictPolicy })),
       ...(['average', 'ballots', 'roundAverage'] as const).map((forfeitWinnerPoints) => ({ forfeitWinnerPoints })),
-      ...(['fixed', 'reseed'] as const).map((bracketMode) => ({ bracketMode })),
+      { bracketMode: 'fixed' },
       { oddPanels: false }, { oddPanels: true }, { blindQualifying: true }, { expectedTeams: 20 }, { itemMin: 1, itemMax: 5 },
       { tiebreaks: Object.keys(TIEBREAK_LABELS) as TiebreakKey[] },
     ];

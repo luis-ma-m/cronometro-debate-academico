@@ -22,13 +22,13 @@ describe('joint acta speaker assignments', () => {
     const saved = applyJoint(original, draft, false);
     expect(saved.result?.joint?.speakers.a).toEqual([
       { speakerId: 'a-s1', roles: ['introductor'] },
-      { speakerId: 'a-s2', score: 8.5, roles: ['first_rebuttal'] },
+      { speakerId: 'a-s2', scores: { first_rebuttal: 8.5 }, roles: ['first_rebuttal'] },
     ]);
 
     const reopened = draftFor(tournament, round, saved);
     expect(reopened.speakers.a).toEqual({
-      'a-s1': { score: '', roles: ['introductor'] },
-      'a-s2': { score: '8,5', roles: ['first_rebuttal'] },
+      'a-s1': { scores: { introductor: '' }, roles: ['introductor'] },
+      'a-s2': { scores: { first_rebuttal: '8,5' }, roles: ['first_rebuttal'] },
     });
 
     const edited = {
@@ -45,7 +45,7 @@ describe('joint acta speaker assignments', () => {
     expect(updated.id).toBe(original.id);
     expect(updated.result?.joint?.speakers.a).toEqual([
       { speakerId: 'a-s1', roles: ['concluder'] },
-      { speakerId: 'a-s2', score: 8.5, roles: ['first_rebuttal'] },
+      { speakerId: 'a-s2', scores: { first_rebuttal: 8.5 }, roles: ['first_rebuttal'] },
     ]);
   });
 });

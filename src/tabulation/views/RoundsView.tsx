@@ -311,20 +311,14 @@ export function RoundsView({ tournament, outcomes, update, notify, store, projec
       </section>
 
       {(qualifyingDone || elimination.length > 0) && <section className="panel tab-no-project">
-        <div className="panel-title"><div><h3>Eliminatorias</h3><p>{settings.stage === 'groups' ? 'Pasan ' + settings.groupAdvance + ' por grupo' : 'Corte a ' + settings.breakSize + ' equipos'} · {settings.bracketMode === 'fixed' ? 'cuadro fijo' : 're-siembra en cada ronda'}{settings.bracketSeedOrder.length ? ' · orden ' + settings.bracketSeedOrder.join('-') : ''}</p></div></div>
+        <div className="panel-title"><div><h3>Eliminatorias</h3><p>{settings.stage === 'groups' ? 'Pasan ' + settings.groupAdvance + ' por grupo' : 'Corte a ' + settings.breakSize + ' equipos'} · cuadro fijo{settings.bracketSeedOrder.length ? ' · orden ' + settings.bracketSeedOrder.join('-') : ''}</p></div></div>
         {breakPreview && <>
           <IssueList items={breakPreview.issues} kind="error" />
           {breakPreview.qualifiers.length > 0 && <ol className="tab-seeds">{breakPreview.qualifiers.map((item) => <li key={item.teamId}>
             <b>{item.seed}.</b> {look.teamName(item.teamId)}{item.groupIndex !== null && <small> · {tournament.groups[item.groupIndex]?.name} ({item.groupPosition}.º)</small>}
           </li>)}</ol>}
         </>}
-        {elimination.length > 0 && <div className="tab-bracket">{elimination.map((item) => <div key={item.id} className="tab-bracket-round">
-          <h4>{item.name}</h4>
-          {[...item.debates].sort((x, y) => (x.bracketSlot ?? 0) - (y.bracketSlot ?? 0)).map((debate) => {
-            const winner = outcomes.get(debate.id)?.winnerTeamId;
-            return <div key={debate.id} className="tab-bracket-match">{debate.teamIds.map((teamId) => <span key={teamId} className={winner === teamId ? 'winner' : winner ? 'loser' : ''}>{look.teamName(teamId)}</span>)}</div>;
-          })}
-        </div>)}</div>}
+        {elimination.length > 0 && <HorizontalBracket rounds={elimination} outcomes={outcomes} look={look} />}
       </section>}
 
       {!tournament.rounds.length && !draft ? <Empty text="Todavía no hay rondas." /> : <>
@@ -360,6 +354,33 @@ export function RoundsView({ tournament, outcomes, update, notify, store, projec
       </>}
     </div>
   </>;
+}
+
+function HorizontalBracket({ rounds, outcomes, look }: { rounds: TabRound[]; outcomes: Map<string, DebateOutcome>; look: Look }) {
+  const ordered = rounds.map((round) => [...round.debates].sort((a, b) => (a.bracketSlot ?? 0) - (b.bracketSlot ?? 0)));
+  const first = ordered[0] ?? [];
+  const second = ordered[1] ?? [];
+  const finalRound = ordered[2] ?? [];
+  const card = (debate: TabDebate) => {
+    const winner = outcomes.get(debate.id)?.winnerTeamId;
+    return <div key={debate.id} className="tab-bracket-match">{debate.teamIds.map((teamId) => <span key={teamId} className={winner === teamId ? 'winner' : winner ? 'loser' : ''}>{look.teamName(teamId)}</span>)}</div>;
+  };
+  if (first.length >= 4 && second.length >= 2) {
+    return <div className="tab-bracket-horizontal" aria-label="Cuadro eliminatorio de izquierda a derecha">
+      <div className="tab-bracket-wing left">
+        <div className="tab-bracket-column outer"><h4>{rounds[0].name}</h4>{first.slice(0, 2).map(card)}</div>
+        <div className="tab-bracket-column inner"><h4>{rounds[1].name}</h4>{second.slice(0, 1).map(card)}</div>
+      </div>
+      <div className="tab-bracket-column center"><h4>{rounds[2]?.name ?? 'Final'}</h4>{finalRound.slice(0, 1).map(card)}</div>
+      <div className="tab-bracket-wing right">
+        <div className="tab-bracket-column inner"><h4>{rounds[1].name}</h4>{second.slice(1, 2).map(card)}</div>
+        <div className="tab-bracket-column outer"><h4>{rounds[0].name}</h4>{first.slice(2, 4).reverse().map(card)}</div>
+      </div>
+    </div>;
+  }
+  return <div className="tab-bracket-horizontal compact">
+    {ordered.map((debates, index) => <div key={rounds[index].id} className="tab-bracket-column"><h4>{rounds[index].name}</h4>{debates.map(card)}</div>)}
+  </div>;
 }
 
 function GroupsList({ tournament, look, editable, update }: { tournament: TabTournament; look: Look; editable: boolean; update: ViewProps['update'] }) {

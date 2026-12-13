@@ -15,7 +15,7 @@ export type WarningConversion = 'ledu' | 'pairs' | 'aduma' | 'none';
 /** 'blocks': every `minorsPerMajor` minors make a major; 'aduma': from two minors on, minors − 1 majors (ADUMA art. 40.1). */
 export type MinorEscalation = 'blocks' | 'aduma';
 export type MajorFaultMode = 'forfeit' | 'points';
-export type PresetId = 'ledu-groups' | 'uc3m-swiss' | 'aduma' | 'custom';
+export type PresetId = 'ledu-groups' | 'uc3m-swiss' | 'aduma' | 'aduma-interno' | 'custom';
 /** 'judges': one ballot per judge, majority wins. 'joint': one acta signed by the whole jury with a declared winner. */
 export type BallotMode = 'judges' | 'joint';
 /** 'hard': an objective conflict is never seated. 'lastResort': only when a debate would otherwise have no judge. */
@@ -163,7 +163,10 @@ export interface TabJudgeConflict {
 export interface TabSpeakerEntry {
   speakerId: string;
   /** Optional: a role assignment is valid even when its speaker score has not been entered yet. */
+  /** Legacy single score, read for old actas. */
   score?: number;
+  /** Independent score for each intervention performed by this speaker. */
+  scores?: Partial<Record<SpeakerRole, number>>;
   roles: SpeakerRole[];
 }
 

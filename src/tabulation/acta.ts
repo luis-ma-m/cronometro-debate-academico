@@ -115,7 +115,8 @@ export function validateJointActa(acta: TabJointActa | undefined, penalties: Rec
         if (seen.has(row.speakerId)) issues.push('Un integrante de ' + name(teamId) + ' aparece dos veces.');
         seen.add(row.speakerId);
         // A missing score means "not scored yet", not "no participant/intervention".
-        if (row.score !== undefined && (!isNumber(row.score) || row.score < settings.speakerScoreMin || row.score > settings.speakerScoreMax || !onStep(row.score, settings.speakerScoreMin, settings.speakerScoreStep))) {
+        const values = row.scores ? Object.values(row.scores) : row.score === undefined ? [] : [row.score];
+        if (values.some((value) => !isNumber(value) || value < settings.speakerScoreMin || value > settings.speakerScoreMax || !onStep(value, settings.speakerScoreMin, settings.speakerScoreStep))) {
           issues.push('Las notas de orador deben estar entre ' + settings.speakerScoreMin + ' y ' + settings.speakerScoreMax + ' (paso ' + format(settings.speakerScoreStep) + ').');
         }
         for (const role of row.roles) {

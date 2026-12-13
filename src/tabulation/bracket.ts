@@ -174,16 +174,9 @@ export function generateNextElimination(tournament: TabTournament, seed: number,
   const winners = bracketWinners(last, outcomes);
   if (winners.length === 1) return { round: null, breakSeeds: tournament.breakSeeds, champion: winners[0], issues: [] };
   if (winners.length % 2) return { round: null, breakSeeds: tournament.breakSeeds, champion: null, issues: ['El número de ganadores no permite otra eliminatoria.'] };
+  // Keep the bracket paths fixed: winners of adjacent debates in the previous round meet.
+  // Re-seeding here would move a team across the original quarterfinal halves.
   const pairs: Array<[string, string]> = [];
-  if (tournament.settings.bracketMode === 'reseed') {
-    const seedOf = (id: string) => {
-      const index = tournament.breakSeeds.indexOf(id);
-      return index < 0 ? Number.MAX_SAFE_INTEGER : index;
-    };
-    const sorted = [...winners].sort((x, y) => seedOf(x) - seedOf(y));
-    for (let i = 0; i < sorted.length / 2; i++) pairs.push([sorted[i], sorted[sorted.length - 1 - i]]);
-  } else {
-    for (let i = 0; i < winners.length; i += 2) pairs.push([winners[i], winners[i + 1]]);
-  }
+  for (let i = 0; i < winners.length; i += 2) pairs.push([winners[i], winners[i + 1]]);
   return { round: buildEliminationRound(tournament, pairs, seed, now), breakSeeds: tournament.breakSeeds, champion: null, issues: [] };
 }

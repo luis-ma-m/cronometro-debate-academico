@@ -83,6 +83,14 @@ describe('validateJointActa', () => {
     expect(missing.warnings.join(' ')).toContain('intervenciones');
   });
 
+  it('validates and keeps a separate score for each role held by the same speaker', () => {
+    const multiRole = acta({ speakers: { a: [{ speakerId: 'a1', roles: ['introductor', 'first_rebuttal'], scores: { introductor: 8, first_rebuttal: 9.5 } }] } });
+    const check = validateJointActa(multiRole, none, context());
+    expect(check.issues).toEqual([]);
+    expect(check.warnings.join(' ')).toContain('intervenciones');
+    expect(validateJointActa(acta({ speakers: { a: [{ speakerId: 'a1', roles: ['introductor', 'first_rebuttal'], scores: { introductor: 8, first_rebuttal: 11 } }] } }), none, context()).issues.join(' ')).toContain('1 y 10');
+  });
+
   it('requires all four roles even when no speakers were entered', () => {
     const check = validateJointActa(acta({ speakers: { a: [], b: acta().speakers.b } }), none, context());
     expect(check.warnings.join(' ')).toContain('intervenciones');
