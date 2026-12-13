@@ -346,7 +346,7 @@ export function JointBallotsView({ tournament, outcomes, update, notify }: ViewP
                       <td>{speaker.name}</td>
                       {SPEAKER_ROLES.map((role) => <td key={role}>
                         <label className="check-item"><input type="checkbox" aria-label={ROLE_LABELS[role] + ': ' + speaker.name} checked={entry.roles.includes(role)} onChange={(event) => setRole(role, event.target.checked)} /></label>
-                        {entry.roles.includes(role) && <input className="tab-score-input small" inputMode="decimal" aria-label={'Nota de ' + speaker.name + ' · ' + ROLE_LABELS[role]} value={entry.scores?.[role] ?? entry.score ?? ''} onChange={(event) => setEntry({ scores: { ...entry.scores, [role]: event.target.value } })} />}
+                        {entry.roles.includes(role) && <input className="tab-score-input small" inputMode="decimal" placeholder="0–10" aria-label={'Nota de ' + speaker.name + ' · ' + ROLE_LABELS[role]} value={entry.scores?.[role] ?? entry.score ?? ''} onChange={(event) => setEntry({ scores: { ...entry.scores, [role]: event.target.value } })} />}
                       </td>)}
                     </tr>;
                   })}</tbody>

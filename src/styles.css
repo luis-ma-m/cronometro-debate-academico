@@ -1180,3 +1180,32 @@ html:has(.acta-shell){scroll-padding-top:76px;background:#f4f6fa}
 }
 
 .room-icon.disconnected{background:#fff0ee;color:#b23d31}.state-pill.disconnected{background:#fff0ee;color:#b23d31}
+
+/* Horizontal elimination bracket: quarterfinals on the outside, semifinals closer to the final. */
+.acta-role-score{display:flex;align-items:center;gap:7px;min-width:0}
+.acta-role-score>label{display:flex;align-items:center;gap:6px;font-size:13px}
+.acta-role-score>label input[type="checkbox"]{width:18px;height:18px;flex:0 0 18px}
+.acta-role-score>.acta-score-input{width:66px;min-width:66px;box-sizing:border-box;border:1px solid #b9d6ef;border-radius:7px;padding:7px 6px;text-align:center;font:inherit;font-size:13px;font-weight:700;color:#172033;background:#fff}
+.acta-role-score>.acta-score-input::placeholder{color:#8a95a7;font-weight:500;opacity:1}
+.tab-bracket-horizontal{display:flex;align-items:stretch;justify-content:center;gap:0;overflow-x:auto;padding:8px 4px 14px;min-width:0}
+.tab-bracket-wing{display:flex;align-items:stretch;flex:1 1 0;min-width:0}
+.tab-bracket-column{display:flex;flex-direction:column;justify-content:space-around;gap:16px;min-width:150px;flex:1 1 0;position:relative}
+.tab-bracket-column h4{margin:0 0 4px;font-size:11px;color:#748196;text-transform:uppercase;letter-spacing:.6px;text-align:center;white-space:nowrap}
+.tab-bracket-column.outer{justify-content:space-around}
+.tab-bracket-column.inner{justify-content:center;max-width:190px}
+.tab-bracket-column.center{justify-content:center;max-width:190px;flex:0 0 180px}
+.tab-bracket-wing.left .outer .tab-bracket-match{margin-right:18px}
+.tab-bracket-wing.left .inner .tab-bracket-match{margin-left:18px}
+.tab-bracket-wing.right .outer .tab-bracket-match{margin-left:18px}
+.tab-bracket-wing.right .inner .tab-bracket-match{margin-right:18px}
+.tab-bracket-wing.left .outer .tab-bracket-match:after,.tab-bracket-wing.right .outer .tab-bracket-match:after{content:"";position:absolute;top:50%;width:18px;border-top:1px solid #aeb9c8}
+.tab-bracket-wing.left .outer .tab-bracket-match:after{right:-19px}
+.tab-bracket-wing.right .outer .tab-bracket-match:after{left:-19px}
+.tab-bracket-wing.left .inner .tab-bracket-match:before,.tab-bracket-wing.right .inner .tab-bracket-match:before{content:"";position:absolute;top:50%;width:18px;border-top:1px solid #aeb9c8}
+.tab-bracket-wing.left .inner .tab-bracket-match:before{left:-19px}
+.tab-bracket-wing.right .inner .tab-bracket-match:before{right:-19px}
+.tab-bracket-horizontal .tab-bracket-match{position:relative;background:#fff;z-index:1}
+.tab-bracket-horizontal .tab-bracket-match span{min-height:18px}
+.tab-bracket-horizontal.compact{justify-content:flex-start;gap:18px}
+.tab-bracket-horizontal.compact .tab-bracket-column{flex:0 0 180px}
+@media(max-width:760px){.tab-bracket-horizontal{justify-content:flex-start;min-width:720px}.tab-bracket-column{min-width:135px}.tab-bracket-column.center{flex-basis:150px}}

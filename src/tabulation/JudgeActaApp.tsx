@@ -325,8 +325,11 @@ function JudgeActa({ link }: { link: ActaLink }) {
           });
           return <div key={member.id} className="acta-speaker">
             <b>{member.name}</b>
-            <div className="acta-roles">{SPEAKER_ROLES.map((role) => <label key={role}><input type="checkbox" checked={row.roles.includes(role)} aria-label={ROLE_LABELS[role] + ': ' + member.name}
-              onChange={(event) => setRole(role, event.target.checked)} />{ROLE_LABELS[role]}{row.roles.includes(role) && <input inputMode="decimal" aria-label={'Nota de ' + member.name + ' · ' + ROLE_LABELS[role]} value={row.scores?.[role] ?? row.score ?? ''} onChange={(event) => set({ scores: { ...row.scores, [role]: event.target.value } })} />}</label>)}</div>
+            <div className="acta-roles">{SPEAKER_ROLES.map((role) => <div className="acta-role-score" key={role}>
+              <label><input type="checkbox" checked={row.roles.includes(role)} aria-label={ROLE_LABELS[role] + ': ' + member.name}
+                onChange={(event) => setRole(role, event.target.checked)} />{ROLE_LABELS[role]}</label>
+              {row.roles.includes(role) && <input className="acta-score-input" inputMode="decimal" placeholder="0–10" aria-label={'Nota de ' + member.name + ' · ' + ROLE_LABELS[role]} value={row.scores?.[role] ?? row.score ?? ''} onChange={(event) => set({ scores: { ...row.scores, [role]: event.target.value } })} />}
+            </div>)}</div>
           </div>;
         })}
       </div>)}
