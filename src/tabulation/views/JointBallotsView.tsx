@@ -332,13 +332,13 @@ export function JointBallotsView({ tournament, outcomes, update, notify }: ViewP
                 {!roster(teamId).length ? <p className="muted">Este equipo no tiene integrantes: añádelos en Participantes.</p> : <table className="tab-ballot-table">
                   <thead><tr><th>Integrante</th>{SPEAKER_ROLES.map((role) => <th key={role}>{ROLE_LABELS[role]} · nota</th>)}</tr></thead>
                   <tbody>{roster(teamId).map((speaker) => {
-                    const entry = draft.speakers[teamId]?.[speaker.id] ?? { score: '', roles: [] };
+                    const entry = draft.speakers[teamId]?.[speaker.id] ?? { scores: {}, roles: [] };
                     const setEntry = (patch: Partial<SpeakerDraft>) => edit((current) => ({ ...current, speakers: { ...current.speakers, [teamId]: { ...current.speakers[teamId], [speaker.id]: { ...entry, ...patch } } } }));
                     const setRole = (role: SpeakerRole, checked: boolean) => edit((current) => {
                       const teamRows = current.speakers[teamId] ?? {};
                       return { ...current, speakers: { ...current.speakers, [teamId]: Object.fromEntries(
                         Object.entries({ ...teamRows, [speaker.id]: teamRows[speaker.id] ?? entry }).map(([id, currentEntry]) => [id, id === speaker.id
-                          ? { ...currentEntry, roles: checked ? [...currentEntry.roles.filter((item) => item !== role), role] : currentEntry.roles.filter((item) => item !== role) }
+                          ? { ...currentEntry, roles: checked ? [...currentEntry.roles.filter((item) => item !== role), role] : currentEntry.roles.filter((item) => item !== role), scores: checked ? currentEntry.scores : Object.fromEntries(Object.entries(currentEntry.scores).filter(([key]) => key !== role)) }
                           : checked ? { ...currentEntry, roles: currentEntry.roles.filter((item) => item !== role) } : currentEntry])
                       ) } };
                     });
