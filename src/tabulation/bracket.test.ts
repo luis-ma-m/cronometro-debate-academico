@@ -68,7 +68,8 @@ describe('Swiss break', () => {
     tournament = { ...tournament, rounds: [...tournament.rounds, quarter] };
     const semis = generateNextElimination(tournament, 2, 1).round!;
     expect(semis.name).toBe('Semifinales');
-    expect(semis.debates.map((item) => item.teamIds)).toEqual([['t09', 't06'], ['t08', 't07']]);
+    const bracketWinners = [...quarter.debates].sort((a, b) => (a.bracketSlot ?? 0) - (b.bracketSlot ?? 0)).map((item) => item.teamIds[1]);
+    expect(semis.debates.map((item) => item.teamIds)).toEqual([[bracketWinners[0], bracketWinners[1]], [bracketWinners[2], bracketWinners[3]]]);
   });
 });
 
