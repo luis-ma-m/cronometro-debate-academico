@@ -236,7 +236,7 @@ function evaluateJointActa(round: RoundInfo, debate: TabDebate, context: Outcome
       for (const row of result.joint?.speakers[teamId] ?? []) {
         const individualScores: number[] = [];
         for (const role of row.roles) {
-          const value = row.scores?.[role] ?? row.score;
+          const value = row.scores ? row.scores[role] : row.score;
           const score = isScore(value) ? value : null;
           speeches.push({ teamId, role, speakerId: row.speakerId, score });
           if (score !== null) individualScores.push(score);
