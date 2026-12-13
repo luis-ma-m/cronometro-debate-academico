@@ -30,7 +30,7 @@ Los reglamentos de partida se basaron en las bases oficiales; cualquier valor se
 | Acta | 0–100 enteros por juez; su voto va al equipo con más puntos; gana quien tenga más votos; nota = media, sin la más alta y la más baja si hay más de 3 jueces; eliminatorias solo votos (arts. 30–31) | Sobre 20 por juez; oradores de 1 a 5 por intervención (anexos) |
 | Penalizaciones | 2 avisos = leve, 4 = 2 leves, desde el 5.º cada aviso es una leve; leve −7; 3 leves = grave; grave = derrota con todos los votos, el ganador recibe su media y el perdedor 25 (arts. 34–36) | 2 avisos = leve (−2); 2 leves = grave (−5); falta eliminatoria = derrota con 0 (arts. 31–34) |
 | Desempates | Enfrentamiento directo → votos en él → puntos en él → media global → menos avisos y faltas → debate de desempate (art. 31.3) | Ítems totales → enfrentamiento directo → puntuación individual → avisos y faltas → moneda (art. 26) |
-| Eliminatorias | Cuartos, semis y final | Cuartos 1v8, 2v7…; semis re-sembradas (art. 28) |
+| Eliminatorias | Cuartos, semis y final | Cuartos 1v8, 2v7…; cuadro fijo hasta la final |
 
 ## Torneo ADUMA
 
