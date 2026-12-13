@@ -11,7 +11,7 @@ export const PRESET_OPTIONS: Array<{ id: Exclude<PresetId, 'custom'>; label: str
   {
     id: 'uc3m-swiss',
     label: 'Sistema suizo (tipo UC3M)',
-    description: 'Cinco rondas emparejadas por clasificación (1.º–2.º, 3.º–4.º…), corte a cuartos 1v8 con semifinales re-sembradas; actas sobre 20.',
+    description: 'Cinco rondas emparejadas por clasificación (1.º–2.º, 3.º–4.º…), corte a cuartos 1v8 y cuadro fijo hasta la final; actas sobre 20.',
   },
   {
     id: 'aduma',
@@ -100,7 +100,7 @@ const UC3M_SETTINGS: TabSettings = {
   swissRounds: 5,
   avoidSameInstitution: true,
   breakSize: 8,
-  bracketMode: 'reseed',
+  bracketMode: 'fixed',
   qualifyingPanelSize: 3,
   eliminationPanelSize: 3,
   qualifyingSideMode: 'balanced',
