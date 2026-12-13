@@ -234,13 +234,18 @@ function evaluateJointActa(round: RoundInfo, debate: TabDebate, context: Outcome
   if (settings.speakerScores && !elimination) {
     for (const teamId of [a, b]) {
       for (const row of result.joint?.speakers[teamId] ?? []) {
-        const score = isScore(row.score) ? row.score : null;
-        if (score !== null) {
-          speakerTotals.push({ speakerId: row.speakerId, teamId, score });
-          speakerPoints[teamId] += score;
+        const individualScores: number[] = [];
+        for (const role of row.roles) {
+          const value = row.scores?.[role] ?? row.score;
+          const score = isScore(value) ? value : null;
+          speeches.push({ teamId, role, speakerId: row.speakerId, score });
+          if (score !== null) individualScores.push(score);
         }
-        // Keep role assignments visible to the speaker standings even before a score is entered.
-        for (const role of row.roles) speeches.push({ teamId, role, speakerId: row.speakerId, score });
+        if (individualScores.length) {
+          const average = individualScores.reduce((sum, value) => sum + value, 0) / individualScores.length;
+          speakerTotals.push({ speakerId: row.speakerId, teamId, score: average });
+          speakerPoints[teamId] += individualScores.reduce((sum, value) => sum + value, 0);
+        }
       }
     }
   }
