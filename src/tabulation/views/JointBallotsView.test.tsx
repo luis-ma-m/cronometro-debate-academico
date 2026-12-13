@@ -22,7 +22,7 @@ describe('joint acta speaker assignments', () => {
     const saved = applyJoint(original, draft, false);
     expect(saved.result?.joint?.speakers.a).toEqual([
       { speakerId: 'a-s1', roles: ['introductor'] },
-      { speakerId: 'a-s2', score: 8.5, roles: ['first_rebuttal'] },
+      { speakerId: 'a-s2', scores: { first_rebuttal: 8.5 }, roles: ['first_rebuttal'] },
     ]);
 
     const reopened = draftFor(tournament, round, saved);
