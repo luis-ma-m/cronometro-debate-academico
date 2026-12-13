@@ -27,8 +27,8 @@ describe('joint acta speaker assignments', () => {
 
     const reopened = draftFor(tournament, round, saved);
     expect(reopened.speakers.a).toEqual({
-      'a-s1': { score: '', roles: ['introductor'] },
-      'a-s2': { score: '8,5', roles: ['first_rebuttal'] },
+      'a-s1': { scores: { introductor: '' }, roles: ['introductor'] },
+      'a-s2': { scores: { first_rebuttal: '8,5' }, roles: ['first_rebuttal'] },
     });
 
     const edited = {
